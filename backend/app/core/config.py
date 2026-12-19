@@ -1,0 +1,30 @@
+from functools import lru_cache
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    app_name: str = "Library of Statistics API"
+    app_version: str = "0.1.0"
+
+    database_url: str = "sqlite:///./dev.db"
+    storage_dir: str = "./storage"
+
+    supabase_jwt_secret: str = ""
+    auth_audience: str = "authenticated"
+
+    max_upload_bytes: int = 25 * 1024 * 1024
+    max_rows: int = 1_000_000
+    max_columns: int = 500
+    max_correlation_columns: int = 50
+    default_preview_rows: int = 50
+    max_preview_rows: int = 500
+
+    cors_origins: list[str] = ["http://localhost:3000"]
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
