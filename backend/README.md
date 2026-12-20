@@ -43,8 +43,8 @@ parameters, library versions, and the result.
 ## Known limitations / next steps
 
 - Only tested against SQLite. Run the migration and the tests against a real Postgres before relying on it.
-- Auth verifies Supabase's legacy **HS256** secret. If your project uses asymmetric signing keys, switch `_decode` to JWKS.
-- Storage is local disk. Add a `SupabaseStorage` class for production (Render's disk is ephemeral).
+- Auth verifies Supabase's **HS256** shared secret (`SUPABASE_JWT_SECRET`). If your project uses asymmetric signing keys, switch `_decode` to JWKS.
+- Production storage: set `STORAGE_BACKEND=supabase`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, and create a **private** bucket named `datasets`. The secret key is server-only: put it in Render's environment settings, never in git or the frontend. Local disk is for development only.
 - Uploads are parsed in-request. Fine at the 25 MB default limit; move to background jobs if you raise it.
 - No rate limiting, malware scanning, or admin/moderation yet.
 - Dataset variable descriptions can only be set at upload time.

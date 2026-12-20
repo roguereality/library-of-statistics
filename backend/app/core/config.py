@@ -1,4 +1,5 @@
 from functools import lru_cache
+from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -10,7 +11,11 @@ class Settings(BaseSettings):
     app_version: str = "0.1.0"
 
     database_url: str = "sqlite:///./dev.db"
-    storage_dir: str = "./storage"
+    storage_backend: Literal["local", "supabase"] = "local"
+    storage_dir: str = "./storage"  # used when storage_backend=local
+    supabase_url: str = ""  # https://<project-id>.supabase.co
+    supabase_secret_key: str = ""  # server-only! never put this in the frontend or in git
+    supabase_bucket: str = "datasets"  # must be a PRIVATE bucket
 
     supabase_jwt_secret: str = ""
     auth_audience: str = "authenticated"

@@ -5,7 +5,7 @@ from datetime import date
 from typing import Literal
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
-from fastapi.responses import FileResponse
+from fastapi.responses import Response
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -255,9 +255,11 @@ def download_version(
     dataset = get_visible_dataset(db, dataset_id, principal)
     version = get_version(dataset, number)
     slug = re.sub(r"[^A-Za-z0-9._-]+", "_", dataset.title).strip("_")[:60] or "dataset"
-    return FileResponse(
-        storage.path(version.file_key),
+    return Response(
+        content=storage.read(version.file_key),
         media_type="text/csv",
-        filename=f"{slug}_v{version.version_number}.csv",
-        headers={"X-Content-Type-Options": "nosniff"},
+        headers={
+            "Content-Disposition": f'attachment; filename="{slug}_v{version.version_number}.csv"',
+            "X-Content-Type-Options": "nosniff",
+        },
     )
