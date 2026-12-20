@@ -14,6 +14,7 @@ from app.main import app
 from app.models import tables  # noqa: F401  (registers models)
 
 SECRET = "test-secret-test-secret-test-secret"
+ADMIN_ID = uuid.UUID("00000000-0000-4000-8000-0000000000ad")
 
 CSV = "height,weight,species\n1.0,10,cat\n2.0,20,cat\n3.0,30,dog\n4.0,40,dog\n5.0,50,\n"
 
@@ -37,6 +38,9 @@ def client(tmp_path):
         max_upload_bytes=50_000,
         max_rows=1000,
         max_columns=20,
+        respondent_secret="test-respondent-pepper",
+        admin_user_ids=[ADMIN_ID],
+        min_responses_for_release=3,
     )
     app.dependency_overrides[get_db] = override_db
     app.dependency_overrides[get_settings] = lambda: settings
@@ -57,6 +61,11 @@ def make_token(user_id: uuid.UUID | None = None, *, secret: str = SECRET, aud: s
 def alice():
     uid = uuid.uuid4()
     return {"id": uid, "headers": {"Authorization": f"Bearer {make_token(uid)}"}}
+
+
+@pytest.fixture
+def admin():
+    return {"id": ADMIN_ID, "headers": {"Authorization": f"Bearer {make_token(ADMIN_ID)}"}}
 
 
 @pytest.fixture

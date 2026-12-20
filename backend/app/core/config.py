@@ -1,3 +1,4 @@
+import uuid
 from functools import lru_cache
 from typing import Literal
 
@@ -19,6 +20,11 @@ class Settings(BaseSettings):
 
     supabase_jwt_secret: str = ""
     auth_audience: str = "authenticated"
+
+    # Daily question
+    respondent_secret: str = ""  # long random string; keys answers to people without storing who they are
+    admin_user_ids: list[uuid.UUID] = []  # Supabase user ids allowed to manage daily questions
+    min_responses_for_release: int = 30  # a closed question needs this many answers to become a dataset
 
     max_upload_bytes: int = 25 * 1024 * 1024
     max_rows: int = 1_000_000

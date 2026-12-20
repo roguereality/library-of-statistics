@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import get_settings
 from app.core.storage import StorageError
+from app.daily_questions.routes import router as daily_questions_router
 from app.datasets.routes import router as datasets_router
 from app.statistics.routes import router as statistics_router
 
@@ -32,6 +33,7 @@ def storage_error_handler(request: Request, exc: StorageError):
 
 app.include_router(datasets_router)
 app.include_router(statistics_router)
+app.include_router(daily_questions_router)
 
 
 @app.get("/health", tags=["meta"])

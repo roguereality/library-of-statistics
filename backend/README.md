@@ -26,6 +26,12 @@ pytest                          # 30 tests
 | GET | `/datasets/{id}/versions/{n}` , `/preview`, `/download` | |
 | POST | `/analytics/{describe,missing,frequency,histogram,correlation}` | `version` omitted = latest; `save: true` persists (login) |
 | GET | `/analytics/saved`, `/analytics/saved/{id}` | private to the author |
+| POST/PATCH | `/daily-questions`, `/daily-questions/{id}` | admin only (ids in `ADMIN_USER_IDS`) |
+| GET | `/daily-questions`, `/daily-questions/today`, `/daily-questions/{id}` | drafts hidden from non-admins |
+| POST | `/daily-questions/{id}/responses` | logged in, or anonymous with an `X-Participant-Token` header |
+| GET/DELETE | `/daily-questions/{id}/responses/mine` | see or withdraw your own answer |
+| GET | `/daily-questions/{id}/results` | live tallies; who may see them depends on the question's `results_visibility` |
+| POST | `/daily-questions/{id}/publish-dataset` | admin; after close, releases anonymised answers to the Dataset Library |
 | GET | `/health` | |
 
 Every analysis response is a *reproducibility record*: dataset id, exact version, file SHA-256,
@@ -40,7 +46,22 @@ parameters, library versions, and the result.
   p-values are unadjusted; the response says so.
 - **Storage and auth sit behind small seams** (`core/storage.py`, `core/auth.py`).
 
+## Daily question rules (decided in code, easy to change)
+
+- Types: `single_choice`, `multi_choice`, `numeric`, `rating`. No free text yet (privacy and moderation).
+- One answer per person per question. Changing an answer is off unless the question sets `allow_revision`.
+- A question's text, options and bounds are locked once the first answer arrives.
+- `results_visibility`: `after_answer` (default, reduces anchoring), `always`, or `after_close`.
+- Answers store no user id. Each is keyed by an HMAC of the person's identity *per question* (needs `RESPONDENT_SECRET`;
+  never change it after launch or people could answer twice). Anonymous answers use a browser token and are
+  flagged `anonymous`; results can be filtered with `verified_only=true`.
+- Results never show confidence intervals: they assume random sampling, which an open poll is not.
+- Release to a dataset needs a closed question and at least `MIN_RESPONSES_FOR_RELEASE` answers (default 30).
+  The CSV has no ids, times rounded to the hour, and shuffled rows.
+
 ## Known limitations / next steps
+
+- Daily question: no rate limiting or bot protection yet, no community suggestions/voting, no moderation tools.
 
 - Only tested against SQLite. Run the migration and the tests against a real Postgres before relying on it.
 - Auth verifies Supabase's **HS256** shared secret (`SUPABASE_JWT_SECRET`). If your project uses asymmetric signing keys, switch `_decode` to JWKS.
