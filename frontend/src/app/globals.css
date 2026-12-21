@@ -1,0 +1,140 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   Theme: every color, radius, font and shadow the site uses lives here.
+   To restyle the whole site, change values in this block.
+   Each accent has three roles: base (the neon), tint (soft fill), deep (readable text).
+   ------------------------------------------------------------------ */
+@theme {
+  --font-display: "Fraunces Variable", "Iowan Old Style", Georgia, serif;
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-paper: #ffffff;
+  --color-wash: #f6f7fc;
+  --color-hairline: #e3e6f3;
+  --color-ink: #1a1d3b;
+  --color-muted: #5a5f80;
+
+  --color-mint-base: #34ecb0;
+  --color-mint-tint: #dcfbef;
+  --color-mint-deep: #07775a;
+
+  --color-violet-base: #9a7bff;
+  --color-violet-tint: #ece6ff;
+  --color-violet-deep: #5638d1;
+
+  --color-coral-base: #ff7d8c;
+  --color-coral-tint: #ffe5e8;
+  --color-coral-deep: #b32d42;
+
+  --color-sky-base: #46c6ff;
+  --color-sky-tint: #dbf3ff;
+  --color-sky-deep: #0a6a99;
+
+  --color-lemon-base: #f3e45a;
+  --color-lemon-tint: #fff9cf;
+  --color-lemon-deep: #766700;
+
+  /* One radius per kind of object, so shapes carry hierarchy. */
+  --radius-pill: 999px;
+  --radius-panel: 28px;
+  --radius-control: 14px;
+  --radius-tab: 10px;
+
+  --shadow-lift: 0 1px 0 rgb(26 29 59 / 0.04), 0 10px 28px -14px rgb(26 29 59 / 0.22);
+  --shadow-glow-mint: 0 10px 32px -10px rgb(52 236 176 / 0.65);
+  --shadow-glow-violet: 0 10px 32px -10px rgb(154 123 255 / 0.55);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    font-variation-settings: "SOFT" 100, "WONK" 0;
+    letter-spacing: -0.018em;
+    text-wrap: balance;
+  }
+  p { text-wrap: pretty; }
+  ::selection { background: var(--color-mint-tint); }
+  :focus-visible {
+    outline: 3px solid var(--color-violet-base);
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* The quirky, softer letterforms, saved for the one place they matter most. */
+@utility wonk {
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+}
+
+/* Graph paper that fades out downward. Put it on an absolutely positioned, aria-hidden div. */
+@utility graph-paper {
+  background-image:
+    linear-gradient(to right, var(--color-hairline) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-hairline) 1px, transparent 1px);
+  background-size: 40px 40px;
+  opacity: 0.6;
+  mask-image: linear-gradient(to bottom, #000 0%, #000 35%, transparent 100%);
+}
+
+@keyframes bar-in {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes pulse-dot {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(52 236 176 / 0.6); }
+  50% { box-shadow: 0 0 0 6px rgb(52 236 176 / 0); }
+}
+
+/* ------------------------------------------------------------------
+   File objects: colorful CSV sheets. They can stack (one per version),
+   drift gently, and fan out with a springy overshoot when their group is hovered.
+   ------------------------------------------------------------------ */
+.file-sheet {
+  position: absolute;
+  inset: 0;
+  transform-origin: 18% 100%;
+  transform:
+    translate(calc(var(--i) * 7px * var(--spread, 1)), calc(var(--i) * -5px * var(--spread, 1)))
+    rotate(calc(var(--i) * 4deg * var(--spread, 1)));
+  transition: transform 0.75s cubic-bezier(0.34, 1.56, 0.64, 1);
+  filter: drop-shadow(0 12px 14px rgb(26 29 59 / 0.1));
+}
+.file-fold {
+  transform-origin: 96px 30px;
+  transform: scale(var(--fold, 1));
+  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.file-lines rect {
+  transform-origin: 14px 0;
+  transform: scaleX(1);
+  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.group\/file:hover .file-lines rect:nth-child(odd) { transform: scaleX(0.72); }
+.group\/file:hover .file-lines rect:nth-child(even) { transform: scaleX(1.06); }
+
+@keyframes drift {
+  0%, 100% { translate: 0 0; rotate: var(--r, 0deg); }
+  50% { translate: 0 -12px; rotate: calc(var(--r, 0deg) + 2.5deg); }
+}
+@keyframes fly-in {
+  from { opacity: 0; transform: translateY(90px) rotate(calc(var(--r, 0deg) + 18deg)) scale(0.85); }
+  to { opacity: 1; transform: translateY(0) rotate(var(--r, 0deg)) scale(1); }
+}
+.animate-drift { animation: drift var(--dur, 7s) ease-in-out var(--delay, 0s) infinite; }
+.animate-fly-in { animation: fly-in 1.1s cubic-bezier(0.34, 1.4, 0.64, 1) var(--delay, 0s) both; }
